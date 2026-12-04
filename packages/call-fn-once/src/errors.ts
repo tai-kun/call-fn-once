@@ -1,4 +1,5 @@
-import { type ErrorOptions, I18nErrorBase, setErrorMessage } from "i18n-error-base";
+import type { ErrorOptions } from "i18n-error-base";
+import { I18nErrorBase, setErrorMessage } from "i18n-error-base";
 
 export type { ErrorOptions };
 export { setErrorMessage };

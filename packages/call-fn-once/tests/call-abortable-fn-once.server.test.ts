@@ -1,4 +1,4 @@
-import { describe, test } from "vitest";
+import { test, describe } from "vite-plus/test";
 
 import callAbortableFnOnce from "../src/call-abortable-fn-once.js";
 import { delay } from "./_helpers.js";

@@ -8,6 +8,7 @@ namespace callFnOnce {
   /**
    * [API Reference](https://tai-kun.github.io/call-fn-once/reference/call-fn-once#types)
    */
+  // oxlint-disable-next-line typescript/no-explicit-any -- 既定の型引数として任意の値型を許容するためです。
   export interface CacheMap<K = unknown, V = any> {
     has(key: K): boolean;
     get(key: K): V | undefined;
@@ -40,10 +41,6 @@ namespace callFnOnce {
   };
 }
 
-/**
- * 位置引数とオプション形式を同一形状にそろえます。
- */
-// 3 関数で同形ですが Options 型が別物のため、あえて共通化せず複製しています。
 function normalizeArgs<K, V>(
   args:
     | [options: callFnOnce.Options<K, V>]
@@ -55,14 +52,17 @@ function normalizeArgs<K, V>(
 
   const [cacheMap, key, fn] = args;
 
-  return { fn, key, cacheMap };
+  return {
+    fn,
+    key,
+    cacheMap,
+  };
 }
 
 /**
  * [API Reference](https://tai-kun.github.io/call-fn-once/reference/call-fn-once#usage)
  */
 function callFnOnce<K, V>(options: callFnOnce.Options<K, V>): callFnOnce.Return<V>;
-
 /**
  * [API Reference](https://tai-kun.github.io/call-fn-once/reference/call-fn-once#usage)
  */
@@ -71,7 +71,6 @@ function callFnOnce<K, V>(
   key: NoInfer<K>,
   fn: () => NoInfer<V>,
 ): callFnOnce.Return<V>;
-
 function callFnOnce<K, V>(
   ...args:
     | [options: callFnOnce.Options<K, V>]
@@ -79,15 +78,13 @@ function callFnOnce<K, V>(
 ): callFnOnce.Return<V> {
   const { fn, key, cacheMap } = normalizeArgs(args);
 
-  // 別の関数と CacheMap を共有したときは投げます。
-  assertCacheMapOwner(cacheMap, callFnOnce);
+  assertCacheMapOwner(cacheMap, "callFnOnce");
 
-  // `has()` で存在を確認するため、`undefined` の値も正しく扱えます。
   if (cacheMap.has(key)) {
+    // oxlint-disable-next-line typescript/no-non-null-assertion -- cacheMap.has(key) で存在を確認済みのため、値が undefined のケースも含めて取得値をそのまま返します。
     return cacheMap.get(key)!;
   }
 
-  // 同期的な再入を禁止するため、ガード内で実行します。
   return withReentrancyGuard(cacheMap, key, () => {
     const ret = fn();
     cacheMap.set(key, ret);
