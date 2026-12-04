@@ -1,12 +1,12 @@
 import { getGlobalConfig, setGlobalConfig } from "valibot";
-import { describe, test } from "vitest";
+import { test, describe } from "vite-plus/test";
 
 import {
   CallFnOnceError,
+  ReentrantCallError,
   InconsistentCacheError,
   MismatchedCacheMapError,
   NotPromisableSignalError,
-  ReentrantCallError,
 } from "../src/errors.js";
 
 describe("errors", () => {

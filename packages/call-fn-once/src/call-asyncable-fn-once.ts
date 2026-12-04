@@ -1,4 +1,5 @@
-import { type MaybePromise, type MaybePromiseLike, isThenable } from "maypromise";
+import type { MaybePromise, MaybePromiseLike } from "maypromise";
+import { isThenable } from "maypromise";
 
 import { assertCacheMapOwner } from "./_cache-map-owner.js";
 import { withReentrancyGuard } from "./_reentrancy-guard.js";
@@ -11,6 +12,7 @@ namespace callAsyncableFnOnce {
   /**
    * [API Reference](https://tai-kun.github.io/call-fn-once/reference/call-asyncable-fn-once#types)
    */
+  // oxlint-disable-next-line typescript/no-explicit-any -- 既定の型引数として任意の値型を許容するためです。
   export interface CacheMap<K = unknown, V = any> {
     has(key: K): boolean;
     get(key: K): MaybePromise<Awaited<V>> | undefined;
@@ -44,10 +46,6 @@ namespace callAsyncableFnOnce {
   };
 }
 
-/**
- * 位置引数とオプション形式を同一形状にそろえます。
- */
-// 3 関数で同形ですが Options 型が別物のため、あえて共通化せず複製しています。
 function normalizeArgs<K, V>(
   args:
     | [options: callAsyncableFnOnce.Options<K, V>]
@@ -63,14 +61,13 @@ function normalizeArgs<K, V>(
 
   const [cacheMap, key, fn] = args;
 
-  return { fn, key, cacheMap };
+  return {
+    fn,
+    key,
+    cacheMap,
+  };
 }
 
-/**
- * 確定待ちの Promise を共有し、確定内容でキャッシュマップを更新します。
- *
- * 解決後は解決値で確定し、拒否時は削除して次回再実行できるようにします。
- */
 function sharePending<K, V>(
   cacheMap: callAsyncableFnOnce.CacheMap<K, V>,
   key: NoInfer<K>,
@@ -82,10 +79,10 @@ function sharePending<K, V>(
 
       return val;
     },
-    (ex) => {
+    (error: unknown) => {
       cacheMap.delete(key);
 
-      throw ex;
+      throw error;
     },
   );
   cacheMap.set(key, promise);
@@ -99,7 +96,6 @@ function sharePending<K, V>(
 function callAsyncableFnOnce<K, V>(
   options: callAsyncableFnOnce.Options<K, V>,
 ): callAsyncableFnOnce.Return<V>;
-
 /**
  * [API Reference](https://tai-kun.github.io/call-fn-once/reference/call-asyncable-fn-once#usage)
  */
@@ -108,7 +104,6 @@ function callAsyncableFnOnce<K, V>(
   key: callAsyncableFnOnce.Options<K, V>["key"],
   fn: callAsyncableFnOnce.Options<K, V>["fn"],
 ): callAsyncableFnOnce.Return<V>;
-
 function callAsyncableFnOnce<K, V>(
   ...args:
     | [options: callAsyncableFnOnce.Options<K, V>]
@@ -120,16 +115,13 @@ function callAsyncableFnOnce<K, V>(
 ): callAsyncableFnOnce.Return<V> {
   const { fn, key, cacheMap } = normalizeArgs(args);
 
-  // 別の関数と CacheMap を共有したときは投げます。
-  assertCacheMapOwner(cacheMap, callAsyncableFnOnce);
+  assertCacheMapOwner(cacheMap, "callAsyncableFnOnce");
 
-  // `has()` で存在を確認するため、`undefined` の値も正しく扱えます。
   if (cacheMap.has(key)) {
+    // oxlint-disable-next-line typescript/no-non-null-assertion -- cacheMap.has(key) で存在を確認済みのため、値が undefined のケースも含めて取得値をそのまま返します。
     return cacheMap.get(key)!;
   }
 
-  // 同期的な再入を禁止するため、ガード内で実行します。
-  // 確定待ちの共有はガード解除後に行うため許可します。
   return withReentrancyGuard(cacheMap, key, () => {
     const value = fn();
 
@@ -137,7 +129,7 @@ function callAsyncableFnOnce<K, V>(
       return sharePending(cacheMap, key, value);
     }
 
-    // 非 Thenable の value の型は Awaited<V> と同じになりますが、自動で型を絞り込めないので、手動でやります。
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- isThenable(value) で除外済みの非 Thenable 値を Awaited<V> として扱います。
     const awaited = value as Awaited<V>;
 
     cacheMap.set(key, awaited);

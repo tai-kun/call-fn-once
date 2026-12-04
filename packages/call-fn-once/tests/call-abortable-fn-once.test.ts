@@ -1,8 +1,8 @@
-import { describe, expectTypeOf, test } from "vitest";
+import { test, describe, expectTypeOf } from "vite-plus/test";
 
 import callAbortableFnOnce from "../src/call-abortable-fn-once.js";
-import { InconsistentCacheError, ReentrantCallError } from "../src/errors.js";
-import { captureThrow, createCounter, createDeferred, delay, getBusyPromise } from "./_helpers.js";
+import { ReentrantCallError, InconsistentCacheError } from "../src/errors.js";
+import { delay, captureThrow, createCounter, createDeferred, getBusyPromise } from "./_helpers.js";
 
 describe("callAbortableFnOnce", () => {
   describe("同期実行", () => {
@@ -40,7 +40,7 @@ describe("callAbortableFnOnce", () => {
 
       // 実行
       const caught = captureThrow(() => {
-        callAbortableFnOnce(cacheMap, "key", (): unknown => {
+        callAbortableFnOnce(cacheMap, "key", (): never => {
           counter.increment();
           throw failure;
         });
@@ -99,7 +99,8 @@ describe("callAbortableFnOnce", () => {
 
           return "ok";
         },
-        null as unknown as AbortSignal | undefined,
+        // @ts-expect-error JS 相互運用で signal に null が渡される場合を検証します。
+        null,
       );
 
       // 検証
@@ -542,22 +543,22 @@ describe("callAbortableFnOnce", () => {
 
       // 実行
       const first = callAbortableFnOnce({
-        cacheMap,
-        key: "key",
         fn: () => {
           counter.increment();
 
           return "first";
         },
+        key: "key",
+        cacheMap,
       });
       const second = callAbortableFnOnce({
-        cacheMap,
-        key: "key",
         fn: () => {
           counter.increment();
 
           return "second";
         },
+        key: "key",
+        cacheMap,
       });
 
       // 検証
@@ -575,14 +576,14 @@ describe("callAbortableFnOnce", () => {
       let innerSignal: AbortSignal | undefined;
       const pending = Promise.resolve(
         callAbortableFnOnce({
-          cacheMap,
-          key: "key",
           fn: (signal) => {
             innerSignal = signal;
 
             return deferred.promise;
           },
+          key: "key",
           signal: controller.signal,
+          cacheMap,
         }),
       );
 
@@ -751,7 +752,10 @@ describe("callAbortableFnOnce", () => {
           return deferred.promise;
         }),
       );
-      cacheMap.set("key", { busy: false, value: "manual" });
+      cacheMap.set("key", {
+        busy: false,
+        value: "manual",
+      });
 
       // 実行
       const first = callAbortableFnOnce(cacheMap, "key", () => {
@@ -778,7 +782,10 @@ describe("callAbortableFnOnce", () => {
     test("待機情報がない実行中キャッシュでは再実行せず投げる", ({ expect }) => {
       // 準備
       const cacheMap: callAbortableFnOnce.CacheMap = new Map();
-      cacheMap.set("key", { busy: true, value: Promise.resolve("x") });
+      cacheMap.set("key", {
+        busy: true,
+        value: Promise.resolve("x"),
+      });
       const counter = createCounter();
 
       // 実行
@@ -798,7 +805,10 @@ describe("callAbortableFnOnce", () => {
     test("手動で設定した確定値はそのまま返す", ({ expect }) => {
       // 準備
       const cacheMap: callAbortableFnOnce.CacheMap = new Map();
-      cacheMap.set("key", { busy: false, value: "manual" });
+      cacheMap.set("key", {
+        busy: false,
+        value: "manual",
+      });
       const counter = createCounter();
 
       // 実行
@@ -903,9 +913,9 @@ describe("callAbortableFnOnce", () => {
     >();
     expectTypeOf(
       callAbortableFnOnce({
-        cacheMap: asyncCacheMap,
-        key: "key",
         fn: () => Promise.resolve(1),
+        key: "key",
+        cacheMap: asyncCacheMap,
       }),
     ).toEqualTypeOf<string | number | Promise<string | number>>();
   });

@@ -1,37 +1,37 @@
-import { describe, test, vi } from "vitest";
+import { vi, test, describe } from "vite-plus/test";
 
 import { registerPromisableSignal, unregisterPromisableSignal } from "../src/_promisable-signal.js";
 import callAbortableFnOnce from "../src/call-abortable-fn-once.js";
 import { NotPromisableSignalError } from "../src/errors.js";
 import toAbortPromise from "../src/to-abort-promise.js";
-import { captureThrow, createDeferred, delay } from "./_helpers.js";
+import { delay, captureThrow, createDeferred } from "./_helpers.js";
 
-/**
- * `AbortSignal.prototype` への abort イベントの追加・削除を記録するスパイの形です。
- * 実行の完了後に内部シグナルのリスナーが外れたことの検証に使います。
- */
 type AbortListenerSpy = {
   mock: {
-    instances: readonly unknown[];
     calls: readonly unknown[][];
+    instances: readonly unknown[];
   };
 };
 
-/**
- * 指定されたシグナルに対する abort イベントの追加回数と削除回数を数えます。
- * ほかのシグナルへの操作と混ざらないよう対象のインスタンスで絞り込みます。
- */
+type AbortListenerCounts = {
+  added: number;
+  removed: number;
+};
+
 function countAbortListeners(
   addSpy: AbortListenerSpy,
   removeSpy: AbortListenerSpy,
   target: AbortSignal,
-): { added: number; removed: number } {
+): AbortListenerCounts {
   const count = (spy: AbortListenerSpy): number =>
     spy.mock.instances.filter(
       (instance, index) => instance === target && spy.mock.calls[index]?.[0] === "abort",
     ).length;
 
-  return { added: count(addSpy), removed: count(removeSpy) };
+  return {
+    added: count(addSpy),
+    removed: count(removeSpy),
+  };
 }
 
 describe("toAbortPromise", () => {

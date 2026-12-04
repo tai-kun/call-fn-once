@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, test } from "vitest";
+import { test, describe, expectTypeOf } from "vite-plus/test";
 
 import callAsyncableFnOnce from "../src/call-asyncable-fn-once.js";
 import { ReentrantCallError } from "../src/errors.js";
@@ -190,7 +190,6 @@ describe("callAsyncableFnOnce", () => {
       const cacheMap: callAsyncableFnOnce.CacheMap = new Map();
       // ダックタイピングで Thenable と判定するかを検証するため、意図的に `then` を持たせています。
       const thenable = {
-        // oxlint-disable-next-line unicorn/no-thenable
         then(resolve: (value: number) => void): void {
           resolve(42);
         },
@@ -256,22 +255,22 @@ describe("callAsyncableFnOnce", () => {
 
       // 実行
       const first = callAsyncableFnOnce({
-        cacheMap,
-        key: "key",
         fn: () => {
           counter.increment();
 
           return "first";
         },
+        key: "key",
+        cacheMap,
       });
       const second = callAsyncableFnOnce({
-        cacheMap,
-        key: "key",
         fn: () => {
           counter.increment();
 
           return "second";
         },
+        key: "key",
+        cacheMap,
       });
 
       // 検証
@@ -286,26 +285,26 @@ describe("callAsyncableFnOnce", () => {
       const counter = createCounter();
       const pending = Promise.resolve(
         callAsyncableFnOnce({
-          cacheMap,
-          key: "key",
           fn: () => {
             counter.increment();
 
             return Promise.resolve("ok");
           },
+          key: "key",
+          cacheMap,
         }),
       );
 
       // 実行
       await expect(pending).resolves.toBe("ok");
       const cached = callAsyncableFnOnce({
-        cacheMap,
-        key: "key",
         fn: () => {
           counter.increment();
 
           return Promise.resolve("unexpected");
         },
+        key: "key",
+        cacheMap,
       });
 
       // 検証
@@ -403,9 +402,9 @@ describe("callAsyncableFnOnce", () => {
     >();
     expectTypeOf(
       callAsyncableFnOnce({
-        cacheMap: asyncCacheMap,
-        key: "key",
         fn: () => Promise.resolve(1),
+        key: "key",
+        cacheMap: asyncCacheMap,
       }),
     ).toEqualTypeOf<string | number | Promise<string | number>>();
   });

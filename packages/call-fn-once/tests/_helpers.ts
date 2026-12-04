@@ -1,53 +1,44 @@
 import type callAbortableFnOnce from "../src/call-abortable-fn-once.js";
 
-/**
- * 手動で解決または拒否できる遅延 Promise です。
- *
- * 解決前の並行呼び出しの共有や中断時の振る舞いを確実に検証するために使います。
- */
-export function createDeferred<T>(): {
+function noop(): void {}
+
+export type Deferred<T> = {
+  reject: (reason?: unknown) => void;
   promise: Promise<T>;
   resolve: (value: T) => void;
-  reject: (reason?: unknown) => void;
-} {
-  let resolve = (_value: T): void => {};
-  let reject = (_reason?: unknown): void => {};
+};
+
+export function createDeferred<T>(): Deferred<T> {
+  let resolve: (value: T) => void = noop;
+  let reject: (reason?: unknown) => void = noop;
   const promise = new Promise<T>((res, rej) => {
     resolve = res;
     reject = rej;
   });
 
-  return { promise, resolve, reject };
+  return {
+    reject,
+    promise,
+    resolve,
+  };
 }
 
-/**
- * 同期関数の例外を捕捉して返します。
- *
- * 例外がそのまま伝わるかを検証するために使います。
- */
-export function captureThrow(fn: () => unknown): unknown {
+// oxlint-disable-next-line quality/no-unknown-returns -- テストヘルパーとして任意の投げられた値を捕捉するためです。
+export function captureThrow(fn: () => void): unknown {
   try {
     fn();
-  } catch (ex) {
-    return ex;
+  } catch (error) {
+    return error;
   }
 
   return undefined;
 }
 
-/**
- * 呼び出し回数を数えるカウンターです。
- *
- * 各テストで `let` を使った計数を書かずに済ませるために使います。
- */
 export type Counter = {
   getCount: () => number;
   increment: () => void;
 };
 
-/**
- * 呼び出し回数を数えるカウンターを作成します。
- */
 export function createCounter(): Counter {
   let count = 0;
 
@@ -59,23 +50,12 @@ export function createCounter(): Counter {
   };
 }
 
-/**
- * 指定されたミリ秒だけ待機します。
- *
- * 遅れて確定する処理の完了を待つために使います。
- */
 export function delay(ms = 20): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
 }
 
-/**
- * 実行中の共有 Promise を取り出します。
- *
- * 世代の検証で古い世代の確定を待つために使います。
- * 実行中でないキーに使うとエラーを投げます。
- */
 export function getBusyPromise<K, V>(
   cacheMap: {
     get(key: K): callAbortableFnOnce.Cache<V> | undefined;

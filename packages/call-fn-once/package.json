@@ -1,11 +1,11 @@
 {
   "name": "call-fn-once",
   "version": "0.0.13",
-  "description": "",
-  "homepage": "https://tai-kun.github.io/call-fn-once",
+  "description": "A small TypeScript utility that runs a callback function once per key and shares the result.",
+  "homepage": "https://tai-kun.github.io/call-fn-once/",
   "license": "MIT",
   "repository": {
-    "url": "https://github.com/tai-kun/call-fn-once",
+    "url": "git+https://github.com/tai-kun/call-fn-once.git",
     "directory": "packages/call-fn-once"
   },
   "files": [
@@ -19,12 +19,12 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/src/index.d.ts",
-      "default": "./dist/src/index.js"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     }
   },
   "scripts": {
-    "build": "tsc --project ./.config/tsconfig.build.json"
+    "build": "vp -C .config pack"
   },
   "dependencies": {
     "abort-signal-utils": "^0.0.6",
@@ -33,17 +33,14 @@
     "valibot": "^1.5.0"
   },
   "devDependencies": {
-    "@logtape/logtape": "^2.4.1",
-    "@tsconfig/node24": "24.0.5",
-    "@tsconfig/strictest": "2.0.8",
-    "@types/node": "24.19.2",
-    "@types/type-name": "1.0.32",
-    "@vitest/browser": "4.1.11",
-    "@vitest/browser-playwright": "4.1.11",
-    "@vitest/coverage-istanbul": "4.1.11",
-    "@vitest/coverage-v8": "4.1.11",
-    "playwright": "1.64.0",
-    "vitest": "4.1.11"
+    "@vitest/browser-playwright": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "playwright": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.0.0"
   },
   "readme": "README.md"
 }

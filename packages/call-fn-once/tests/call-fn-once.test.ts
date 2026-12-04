@@ -1,8 +1,8 @@
-import { describe, expectTypeOf, test } from "vitest";
+import { test, describe, expectTypeOf } from "vite-plus/test";
 
 import callAsyncableFnOnce from "../src/call-asyncable-fn-once.js";
 import callFnOnce from "../src/call-fn-once.js";
-import { MismatchedCacheMapError, ReentrantCallError } from "../src/errors.js";
+import { ReentrantCallError, MismatchedCacheMapError } from "../src/errors.js";
 import { captureThrow, createCounter } from "./_helpers.js";
 
 describe("callFnOnce", () => {
@@ -143,22 +143,22 @@ describe("callFnOnce", () => {
 
     // 実行
     const first = callFnOnce({
-      cacheMap,
-      key: "key",
       fn: () => {
         counter.increment();
 
         return "first";
       },
+      key: "key",
+      cacheMap,
     });
     const second = callFnOnce({
-      cacheMap,
-      key: "key",
       fn: () => {
         counter.increment();
 
         return "second";
       },
+      key: "key",
+      cacheMap,
     });
 
     // 検証
@@ -179,13 +179,13 @@ describe("callFnOnce", () => {
 
     // 実行
     const result = callFnOnce({
-      cacheMap,
-      key: "key",
       fn: () => {
         counter.increment();
 
         return "second";
       },
+      key: "key",
+      cacheMap,
     });
 
     // 検証
@@ -272,8 +272,12 @@ describe("callFnOnce", () => {
     // 実行と検証
     expectTypeOf(callFnOnce(cacheMap, "key", () => 1)).toEqualTypeOf<string | number>();
     expectTypeOf(callFnOnce(undefinedCacheMap, "key", () => undefined)).toEqualTypeOf<undefined>();
-    expectTypeOf(callFnOnce({ cacheMap, key: "key", fn: () => 1 })).toEqualTypeOf<
-      string | number
-    >();
+    expectTypeOf(
+      callFnOnce({
+        fn: () => 1,
+        key: "key",
+        cacheMap,
+      }),
+    ).toEqualTypeOf<string | number>();
   });
 });
