@@ -2,23 +2,29 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { join, resolve, basename } from "node:path";
+import { join, basename } from "node:path";
 
 import { appendOutputs } from "../lib/github-actions.mjs";
 import { isMainModule } from "../lib/main-module.mjs";
 import { isPrivatePackage } from "../lib/package-data.mjs";
-import { TEMPLATE_WEBSITE_DIR } from "../lib/template-constants.mjs";
+import { ROOT, WEBSITE_DIR } from "../lib/project-paths.mjs";
 import {
   readWorkspaceEntries,
   listDependencyEntries,
   normalizeWorkspaceDir,
 } from "../lib/workspace-graph.mjs";
 
-const ROOT = resolve(import.meta.dirname, "../..");
 const ZERO_SHA = "0000000000000000000000000000000000000000";
 const GIT_MAX_BUFFER = 10 * 1024 * 1024;
 
-const IGNORED_PREFIXES = ["website/", "scripts/release/", ".vite-hooks/", "skills/"];
+const IGNORED_PREFIXES = [
+  `${WEBSITE_DIR}/`,
+  "scripts/ci/snapshots/",
+  "scripts/release/",
+  "scripts/tests/",
+  ".vite-hooks/",
+  "skills/",
+];
 
 const IGNORED_EXACT = new Set([
   ".gitignore",
@@ -31,6 +37,7 @@ const IGNORED_EXACT = new Set([
   "scripts/build-workspace-dependencies.mjs",
   "scripts/check-licenses.mjs",
   "scripts/check-osv.mjs",
+  "scripts/check-skills.mjs",
   "scripts/check-vitest-consistency.mjs",
   "scripts/check-workspaces.mjs",
   "scripts/ci/create-update-issue.mjs",
@@ -126,7 +133,7 @@ function collectTestPackages(entries) {
   for (const entry of entries) {
     const dir = normalizeWorkspaceDir(entry.dir);
 
-    if (dir === TEMPLATE_WEBSITE_DIR) {
+    if (dir === WEBSITE_DIR) {
       continue;
     }
 

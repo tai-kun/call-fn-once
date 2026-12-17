@@ -1,5 +1,5 @@
 [tasks.test]
-description = "Node.js とブラウザーのテストを実行します。"
+description = "Node.js とブラウザーのテスト、静的検証を実行します。"
 run = [{ task = "test:node" }, { task = "test:browser" }, { task = "test:check" }]
 env = { CI = 1 }
 
@@ -25,13 +25,49 @@ description = "ブラウザー向けテストのカバレッジを取得しま�
 run = "pnpm exec vp test run --coverage --config ./.config/vite.browser.config.ts"
 
 [tasks."test:check"]
-description = "パッケージの静的検証を実行します。"
+description = "静的検証を実行します。"
 run = "pnpm exec vp check"
 
 [tasks.check]
 description = "フォーマット・lint・型チェックを修復します。"
 run = "pnpm exec vp check --fix"
 
+[tasks.format]
+description = "コードをフォーマットします。"
+run = "pnpm exec vp fmt"
+
+[tasks.lint]
+description = "コードを lint します。"
+run = "pnpm exec vp lint"
+
+[tasks."test:server"]
+description = "互換用エイリアス: Node.js 向けテストを実行します。"
+run = "pnpm exec vp test --config ./.config/vite.node.config.ts"
+
+[tasks."test:client"]
+description = "互換用エイリアス: ブラウザー向けテストを実行します。"
+run = "pnpm exec vp test --config ./.config/vite.browser.config.ts"
+
+[tasks."test:coverage:server"]
+description = "互換用エイリアス: Node.js 向けテストのカバレッジを取得します。"
+run = "pnpm exec vp test run --coverage --config ./.config/vite.node.config.ts"
+
+[tasks."test:coverage:client"]
+description = "互換用エイリアス: ブラウザー向けテストのカバレッジを取得します。"
+run = "pnpm exec vp test run --coverage --config ./.config/vite.browser.config.ts"
+
+[tasks."test:format"]
+description = "フォーマットを検証します。"
+run = "pnpm exec vp fmt --check"
+
+[tasks."test:lint"]
+description = "コードを lint します。"
+run = "pnpm exec vp lint"
+
+[tasks."test:typecheck"]
+description = "型チェックを実行します。"
+run = "pnpm exec tsc -b"
+
 [tasks.update]
-description = "個別の更新処理はありません。依存関係の更新はルートで実行します。"
+description = "個別の更新はありません。依存関係はルートで更新します。"
 run = []

@@ -1,11 +1,17 @@
 {
   "folders": [
-    { "name": ".", "path": "." },
+    {
+      "name": ".",
+      "path": ".",
+    },
     {
       "name": "call-fn-once",
       "path": "packages/call-fn-once",
     },
-    { "name": "website", "path": "website" },
+    {
+      "name": "website",
+      "path": "website",
+    },
   ],
   "settings": {
     "editor.rulers": [100],
@@ -16,7 +22,10 @@
     "[javascript][typescript][typescriptreact][html][astro][json][jsonc][yaml][toml]": {
       "editor.defaultFormatter": "oxc.oxc-vscode",
       "editor.formatOnSave": true,
-      "editor.codeActionsOnSave": { "source.fixAll.oxc": "always", "source.format.oxc": "always" },
+      "editor.codeActionsOnSave": {
+        "source.fixAll.oxc": "always",
+        "source.format.oxc": "always",
+      },
       "editor.tabSize": 2,
     },
   },
