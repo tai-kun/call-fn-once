@@ -11,11 +11,11 @@ TypeScript パッケージを公開するための pnpm モノレポです。
 ```sh
 mise install
 pnpm install
-pnpm exec skills experimental_install
+pnpm exec skills install
 pnpm exec playwright install --with-deps
 ```
 
-Node.js は 22.23.5 以上の 22 系、24.22.3 以上の 24 系、26.13.1 以上の 26 系、または 27 系以上が必要です（24 系を推奨）。
+Node.js は 22.24.0 以上の 22 系、24.24.0 以上の 24 系、26.15.0 以上の 26 系、または 27 系以上が必要です（24 系を推奨）。
 
 ## 開発
 
@@ -28,7 +28,10 @@ mise build            # 全パッケージのビルド
 mise web              # ドキュメントの開発サーバーを起動
 ```
 
-- カバレッジを取得する場合は、対象パッケージで `mise run test:coverage` を実行します。
+- カバレッジを取得する場合は、`packages/call-fn-once` で `mise run test:coverage` を実行します。
+  - Node.js 向けのレポートは `packages/call-fn-once/coverage/node` に出力されます。
+  - ブラウザー向けのレポートは `packages/call-fn-once/coverage/browser` に出力されます。
+- `packages/call-fn-once` には旧タスク名の互換エイリアス（`test:server` / `test:client` / `test:coverage:server` / `test:coverage:client` / `test:format` / `test:lint` / `test:typecheck`）も用意しています。
 
 ## リリース
 
