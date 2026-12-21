@@ -30,7 +30,7 @@
     "abort-signal-utils": "^0.0.6",
     "i18n-error-base": "^0.0.8",
     "maypromise": "^0.0.4",
-    "valibot": "^1.5.0"
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@vitest/browser-playwright": "catalog:",

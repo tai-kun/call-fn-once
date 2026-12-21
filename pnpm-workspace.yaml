@@ -38,5 +38,5 @@ catalog:
   "@vitest/browser-playwright": 5.1.2
   "@vitest/coverage-istanbul": 5.1.2
   "@vitest/coverage-v8": 5.1.2
-  playwright: 1.65.2
+  playwright: 1.66.0
   vite-plus: 1.10.0
