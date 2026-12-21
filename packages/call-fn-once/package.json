@@ -1,6 +1,6 @@
 {
   "name": "call-fn-once",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "description": "A small TypeScript utility that runs a callback function once per key and shares the result.",
   "homepage": "https://tai-kun.github.io/call-fn-once/",
   "license": "MIT",

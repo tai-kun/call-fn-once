@@ -1,5 +1,20 @@
 # Changelog
 
+## call-fn-once@0.0.14
+
+### ドキュメント
+
+- call-fn-once のスキルを追加 (#6) ([6bbc133](https://github.com/tai-kun/call-fn-once/commit/6bbc1335227c81d1869dab60dc48ea85fde8f489))
+
+### その他
+
+- クールダウン期間を3日に変更し依存関係を更新 (#5) ([ded18ff](https://github.com/tai-kun/call-fn-once/commit/ded18ffea476ef16eb1a7c87f43cc99d472e34cf))
+- 依存関係とツール・スキルを更新 (#4) ([9a2c50d](https://github.com/tai-kun/call-fn-once/commit/9a2c50db4287a4fb912a9a703a504c40ff1aed79))
+- 最新の ts-template 構成に開発環境を更新 (#3) ([eb07d6a](https://github.com/tai-kun/call-fn-once/commit/eb07d6aa30e36349a935cadd26823bdc4eb13c65))
+- 開発基盤を刷新し call-fn-once を再実装 (#1) ([e0356a8](https://github.com/tai-kun/call-fn-once/commit/e0356a8c4df8976aad73a576890f73c492234fd6))
+
+**Full Changelog**: https://github.com/tai-kun/call-fn-once/compare/call-fn-once@0.0.13...call-fn-once@0.0.14
+
 ## call-fn-once@0.0.13
 
 ### バグ修正
