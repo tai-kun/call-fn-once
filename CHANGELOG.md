@@ -1,5 +1,17 @@
 # Changelog
 
+## call-fn-once@1.0.0
+
+### リファクタリング
+
+- abort-signal-utils 依存を削除 ([183dfdb](https://github.com/tai-kun/call-fn-once/commit/183dfdbd61b3c7e8f168f196327e6a01aa01f1af))
+
+### その他
+
+- 依存関係を更新 ([315f969](https://github.com/tai-kun/call-fn-once/commit/315f9690aab9121cea1821a47567171c0d67ed27))
+
+**Full Changelog**: https://github.com/tai-kun/call-fn-once/compare/call-fn-once@0.0.14...call-fn-once@1.0.0
+
 ## call-fn-once@0.0.14
 
 ### ドキュメント
