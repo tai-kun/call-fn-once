@@ -27,7 +27,6 @@
     "build": "vp -C .config pack"
   },
   "dependencies": {
-    "abort-signal-utils": "^0.0.6",
     "i18n-error-base": "^1.0.0",
     "maypromise": "^1.0.0"
   },

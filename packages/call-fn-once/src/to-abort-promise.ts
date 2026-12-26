@@ -1,5 +1,3 @@
-import { getAbortReason, throwIfAborted } from "abort-signal-utils";
-
 import { subscribeAbortEvent, assertPromisableSignal } from "./_promisable-signal.js";
 
 /**
@@ -8,14 +6,14 @@ import { subscribeAbortEvent, assertPromisableSignal } from "./_promisable-signa
 export default function toAbortPromise(signal: AbortSignal): Promise<never> {
   try {
     assertPromisableSignal(signal);
-    throwIfAborted(signal);
+    signal.throwIfAborted();
   } catch (error) {
     return Promise.reject(error);
   }
 
   return new Promise<never>((_, reject) => {
     subscribeAbortEvent(signal, function () {
-      reject(getAbortReason(this));
+      reject(this.reason);
     });
   });
 }

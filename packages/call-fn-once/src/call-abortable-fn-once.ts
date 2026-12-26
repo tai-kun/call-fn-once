@@ -1,4 +1,3 @@
-import { getAbortReason, throwIfAborted } from "abort-signal-utils";
 import type { MaybePromiseLike } from "maypromise";
 import { isThenable } from "maypromise";
 
@@ -175,7 +174,7 @@ function attachAbort<K, V>(options: AttachAbortOptions<K, V>): Promise<Awaited<V
 
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
-      const reason = getAbortReason(signal);
+      const reason: unknown = signal.reason;
       removeWaiterAndAbortIfLast({
         key,
         state,
@@ -192,7 +191,7 @@ function attachAbort<K, V>(options: AttachAbortOptions<K, V>): Promise<Awaited<V
     }
 
     const handleAbort = (): void => {
-      const reason = getAbortReason(signal);
+      const reason: unknown = signal.reason;
       removeWaiterAndAbortIfLast({
         key,
         state,
@@ -365,7 +364,7 @@ function callAbortableFnOnce<K, V>(
   const { fn, key, signal, cacheMap } = normalizeArgs(args);
 
   assertCacheMapOwner(cacheMap, "callAbortableFnOnce");
-  throwIfAborted(signal);
+  signal?.throwIfAborted();
 
   const stateMap = getOrCreateStateMap(cacheMap);
 
@@ -430,7 +429,7 @@ function callAbortableFnOnce<K, V>(
     const awaited = value as Awaited<V>;
 
     if (signal?.aborted) {
-      const reason = getAbortReason(signal);
+      const reason: unknown = signal.reason;
       state.ctrl.abort(reason);
       unregisterPromisableSignal(state.ctrl.signal);
       stateMap.delete(key);

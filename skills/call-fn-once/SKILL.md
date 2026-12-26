@@ -17,7 +17,7 @@ It provides `callFnOnce` for synchronous calls, `callAsyncableFnOnce` for synchr
 npm i call-fn-once
 ```
 
-`abort-signal-utils`, `i18n-error-base`, and `maypromise` are installed automatically as regular dependencies.
+`i18n-error-base` and `maypromise` are installed automatically as regular dependencies.
 
 ## Imports
 

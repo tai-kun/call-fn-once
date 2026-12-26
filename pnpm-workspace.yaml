@@ -1,9 +1,6 @@
 packages: ["packages/call-fn-once", "website"]
 
 minimumReleaseAge: 4320 # 3 日
-minimumReleaseAgeExclude:
-  - abort-signal-utils
-
 blockExoticSubdeps: true
 
 trustPolicy: no-downgrade

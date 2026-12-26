@@ -74,9 +74,6 @@ importers:
 
   packages/call-fn-once:
     dependencies:
-      abort-signal-utils:
-        specifier: ^0.0.6
-        version: 0.0.6(@logtape/logtape@2.4.3)
       i18n-error-base:
         specifier: ^1.0.0
         version: 1.0.0(valibot@1.6.0(typescript@7.1.2))
@@ -733,9 +730,6 @@ packages:
 
   '@loaderkit/resolve@1.0.6':
     resolution: {integrity: sha512-G8FdIoF5CypfwmD9rl8BXod5HDn8JqB0CCNBXDTaRZ+yRYhARrrSToX1zg1zy9jX3zLqigsELwhT4gNtkdQAUg==}
-
-  '@logtape/logtape@2.4.3':
-    resolution: {integrity: sha512-EkXZ9QjKT3yTeA3HN3eCNlMJ0heTx3+WIC1RUAH68qvkqIZRwIbRSBzM7vBXSjtf4qSON9h0j9X1gvQeIywr+w==}
 
   '@mapbox/node-pre-gyp@2.0.3':
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
@@ -2411,11 +2405,6 @@ packages:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
     engines: {node: '>=6.5'}
 
-  abort-signal-utils@0.0.6:
-    resolution: {integrity: sha512-E/vQ1mSHE9j3eRvMGO/y78BJM3PghYwCg8X6f53+wjuZr+S4juvGZNJtr0ob/AecxrsnrRJFYq1JX+ul2vD5HA==}
-    peerDependencies:
-      '@logtape/logtape': ^2.0.0
-
   accepts@2.0.0:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
     engines: {node: '>= 0.6'}
@@ -3554,9 +3543,6 @@ packages:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
 
-  maypromise@0.0.4:
-    resolution: {integrity: sha512-NhTqjMZsOZtLR+MHHMWxQxMapwRGYhqW82xBOXVL5529DnTHx4DFMBSezfquLkXaCHwm4sAxBYEglJ5vrdttfg==}
-
   maypromise@1.0.0:
     resolution: {integrity: sha512-V1XGZWRPmeuTSMXtryDhxpLOmlZjY2ecd3D2/XzYX8s5LZ21F8u+OZHeawJRJr3HSl0laevqm/rvfZ60raeCjg==}
     engines: {node: '>=22.0.0'}
@@ -3785,9 +3771,6 @@ packages:
   neotraverse@1.0.2:
     resolution: {integrity: sha512-DLMUFnyCrRAncRJhDC2yNbSTcpEukp+nczID/na3XdIHQFokPveK69xel642cQHgUGszctsOSeCePqPpY25W6Q==}
     engines: {node: '>= 10'}
-
-  ninja-promise@0.0.5:
-    resolution: {integrity: sha512-3V5HtpPn+NB7/0Jr3eiRPa6a50a4q7IuIFtj2imssjpcVX0Pumy+YV36q1gLVS/Cs6CvYZLgIPIblHVHhjzLNw==}
 
   nlcst-to-string@4.0.0:
     resolution: {integrity: sha512-YKLBCcUYKAg0FNlOBT6aI91qFmSiFKiluk655WzPF+DDMA02qIyy8uiRqI8QXtcFpEvll12LpL5MXqEmAZ+dcA==}
@@ -4447,9 +4430,6 @@ packages:
 
   trough@2.2.0:
     resolution: {integrity: sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==}
-
-  try-capture-stack-trace@0.0.3:
-    resolution: {integrity: sha512-T9bJ6zaV8g4HWz4twbWBqSWnNlb6MG6yih4A/YnuEH4FDQ/AWXeBwMe+/fBdI29OGP85YzLkG+bc6WzSrsfl4g==}
 
   ts-interface-checker@0.1.13:
     resolution: {integrity: sha512-Y/arvbn+rrz3JCKl9C4kVNfTfSm2/mEp5FSz5EsZSANGPSlQrpRI5M4PKF+mJnE52jOO90PnPSc3Ur3bTQw0gA==}
@@ -5601,8 +5581,6 @@ snapshots:
   '@loaderkit/resolve@1.0.6':
     dependencies:
       '@braidai/lang': 1.1.2
-
-  '@logtape/logtape@2.4.3': {}
 
   '@mapbox/node-pre-gyp@2.0.3(supports-color@7.2.0)':
     dependencies:
@@ -6968,12 +6946,6 @@ snapshots:
     dependencies:
       event-target-shim: 5.0.1
 
-  abort-signal-utils@0.0.6(@logtape/logtape@2.4.3):
-    dependencies:
-      '@logtape/logtape': 2.4.3
-      ninja-promise: 0.0.5
-      try-capture-stack-trace: 0.0.3
-
   accepts@2.0.0:
     dependencies:
       mime-types: 3.0.2
@@ -8254,8 +8226,6 @@ snapshots:
 
   math-intrinsics@1.1.0: {}
 
-  maypromise@0.0.4: {}
-
   maypromise@1.0.0: {}
 
   mdast-util-find-and-replace@3.0.5:
@@ -8640,10 +8610,6 @@ snapshots:
       content-type: 2.1.0
 
   neotraverse@1.0.2: {}
-
-  ninja-promise@0.0.5:
-    dependencies:
-      maypromise: 0.0.4
 
   nlcst-to-string@4.0.0:
     dependencies:
@@ -9454,8 +9420,6 @@ snapshots:
   trim-trailing-lines@2.1.0: {}
 
   trough@2.2.0: {}
-
-  try-capture-stack-trace@0.0.3: {}
 
   ts-interface-checker@0.1.13: {}
 
