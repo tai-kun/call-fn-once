@@ -124,6 +124,46 @@ describe("toAbortPromise", () => {
     // 検証
     expect(rejected).toBe(false);
   });
+
+  test("同じシグナルを重複登録しても既存の待ち受けリスナーを失わない", async ({ expect }) => {
+    // 準備
+    const controller = new AbortController();
+    registerPromisableSignal(controller.signal);
+    let rejected = false;
+    void toAbortPromise(controller.signal).then(undefined, () => {
+      rejected = true;
+    });
+
+    // 実行
+    registerPromisableSignal(controller.signal);
+    unregisterPromisableSignal(controller.signal);
+    controller.abort(new Error("dup-register"));
+    await delay();
+
+    // 検証
+    expect(rejected).toBe(false);
+  });
+
+  test("abort イベントのリスナーは once: true で登録され、発火時に解除される", async ({
+    expect,
+  }) => {
+    // 準備
+    const controller = new AbortController();
+    const reason = new Error("once-check");
+    registerPromisableSignal(controller.signal);
+    using addSpy = vi.spyOn(controller.signal, "addEventListener");
+    using removeSpy = vi.spyOn(controller.signal, "removeEventListener");
+
+    // 実行
+    const promise = toAbortPromise(controller.signal);
+    controller.abort(reason);
+    await expect(promise).rejects.toBe(reason);
+
+    // 検証
+    expect(addSpy).toHaveBeenCalledWith("abort", expect.any(Function), { once: true });
+    const registeredListener = addSpy.mock.calls[0]?.[1];
+    expect(removeSpy).toHaveBeenCalledWith("abort", registeredListener);
+  });
 });
 
 describe("callAbortableFnOnce との連携", () => {
@@ -313,6 +353,7 @@ describe("callAbortableFnOnce との連携", () => {
     const { added, removed } = countAbortListeners(addSpy, removeSpy, innerSignal!);
     expect(added).toBeGreaterThanOrEqual(1);
     expect(removed).toBeGreaterThanOrEqual(added);
+    await expect(toAbortPromise(innerSignal!)).rejects.toBeInstanceOf(NotPromisableSignalError);
   });
 
   test("確定後の内部シグナルは Promise に変換できない", async ({ expect }) => {
