@@ -1,7 +1,12 @@
-import { test, describe, expectTypeOf } from "vite-plus/test";
+import { vi, test, describe, expectTypeOf } from "vite-plus/test";
 
 import callAbortableFnOnce from "../src/call-abortable-fn-once.js";
-import { ReentrantCallError, InconsistentCacheError } from "../src/errors.js";
+import {
+  ReentrantCallError,
+  InconsistentCacheError,
+  NotPromisableSignalError,
+} from "../src/errors.js";
+import toAbortPromise from "../src/to-abort-promise.js";
 import { delay, captureThrow, createCounter, createDeferred, getBusyPromise } from "./_helpers.js";
 
 describe("callAbortableFnOnce", () => {
@@ -918,5 +923,164 @@ describe("callAbortableFnOnce", () => {
         cacheMap: asyncCacheMap,
       }),
     ).toEqualTypeOf<string | number | Promise<string | number>>();
+  });
+
+  describe("状態クリーンアップとリスナー管理", () => {
+    test("呼び出し元シグナルの abort リスナーは once: true で登録され、解決後に解除される", async ({
+      expect,
+    }) => {
+      // 準備
+      const cacheMap: callAbortableFnOnce.CacheMap = new Map();
+      const controller = new AbortController();
+      const deferred = createDeferred<string>();
+      using addSpy = vi.spyOn(controller.signal, "addEventListener");
+      using removeSpy = vi.spyOn(controller.signal, "removeEventListener");
+
+      // 実行
+      const pending = Promise.resolve(
+        callAbortableFnOnce(cacheMap, "key", () => deferred.promise, controller.signal),
+      );
+      deferred.resolve("done");
+      await expect(pending).resolves.toBe("done");
+
+      // 検証
+      expect(addSpy).toHaveBeenCalledWith("abort", expect.any(Function), { once: true });
+      const registeredListener = addSpy.mock.calls[0]?.[1];
+      expect(removeSpy).toHaveBeenCalledWith("abort", registeredListener);
+    });
+
+    test("同期成功・非同期成功・非同期失敗・全員中断・確定キャッシュ読取・同期中断後は内部状態を削除する", async ({
+      expect,
+    }) => {
+      const assertStateCleared = (cacheMap: callAbortableFnOnce.CacheMap, key: string): void => {
+        cacheMap.set(key, {
+          busy: true,
+          value: Promise.resolve("injected"),
+        });
+        const caught = captureThrow(() => {
+          callAbortableFnOnce(cacheMap, key, () => "unexpected");
+        });
+        expect(caught).toBeInstanceOf(InconsistentCacheError);
+      };
+
+      // 1. 同期成功後
+      const syncMap: callAbortableFnOnce.CacheMap = new Map();
+      expect(callAbortableFnOnce(syncMap, "k", () => "v")).toBe("v");
+      assertStateCleared(syncMap, "k");
+
+      // 2. 非同期成功後
+      const asyncOkMap: callAbortableFnOnce.CacheMap = new Map();
+      await expect(
+        Promise.resolve(callAbortableFnOnce(asyncOkMap, "k", () => Promise.resolve("v"))),
+      ).resolves.toBe("v");
+      assertStateCleared(asyncOkMap, "k");
+
+      // 3. 非同期失敗後
+      const asyncErrMap: callAbortableFnOnce.CacheMap = new Map();
+      await expect(
+        Promise.resolve(
+          callAbortableFnOnce(asyncErrMap, "k", () => Promise.reject(new Error("e"))),
+        ),
+      ).rejects.toThrow("e");
+      assertStateCleared(asyncErrMap, "k");
+
+      // 4. 全員中断後
+      const abortMap: callAbortableFnOnce.CacheMap = new Map();
+      const abortCtrl = new AbortController();
+      const abortPending = Promise.resolve(
+        callAbortableFnOnce(abortMap, "k", () => new Promise<string>(() => {}), abortCtrl.signal),
+      );
+      abortCtrl.abort(new Error("cancelled"));
+      await expect(abortPending).rejects.toThrow("cancelled");
+      assertStateCleared(abortMap, "k");
+
+      // 5. 確定済みキャッシュの手動差し替え後の読み取り
+      const manualMap: callAbortableFnOnce.CacheMap = new Map();
+      const manualDeferred = createDeferred<string>();
+      const manualPending = Promise.resolve(
+        callAbortableFnOnce(manualMap, "k", () => manualDeferred.promise),
+      );
+      manualMap.set("k", {
+        busy: false,
+        value: "manual",
+      });
+      expect(callAbortableFnOnce(manualMap, "k", () => "unexpected")).toBe("manual");
+      assertStateCleared(manualMap, "k");
+      manualDeferred.resolve("late");
+      await expect(manualPending).resolves.toBe("late");
+
+      // 6. 実行関数内での同期中断後
+      const syncAbortMap: callAbortableFnOnce.CacheMap = new Map();
+      const syncAbortCtrl = new AbortController();
+      const syncAbortReason = new Error("sync-abort");
+      let capturedInner: AbortSignal | undefined;
+      const syncAbortCaught = captureThrow(() => {
+        callAbortableFnOnce(
+          syncAbortMap,
+          "k",
+          (inner) => {
+            capturedInner = inner;
+            syncAbortCtrl.abort(syncAbortReason);
+
+            return "ignored";
+          },
+          syncAbortCtrl.signal,
+        );
+      });
+      expect(syncAbortCaught).toBe(syncAbortReason);
+      expect(capturedInner?.aborted).toBe(true);
+      expect(capturedInner?.reason).toBe(syncAbortReason);
+      await expect(toAbortPromise(capturedInner!)).rejects.toBeInstanceOf(NotPromisableSignalError);
+      assertStateCleared(syncAbortMap, "k");
+    });
+
+    test("キャッシュ手動置換後の旧世代解決は新キャッシュを上書きせず、遅延中断も旧内部シグナルを中断しない", async ({
+      expect,
+    }) => {
+      // 準備: cacheMap だけ差し替え（stateMap は旧世代のまま）
+      const cacheMap: callAbortableFnOnce.CacheMap = new Map();
+      const deferred = createDeferred<string>();
+      const controller = new AbortController();
+      let innerSignal: AbortSignal | undefined;
+      let capturedAbortHandler: EventListener | undefined;
+      using addSpy = vi
+        .spyOn(controller.signal, "addEventListener")
+        .mockImplementation((type, listener) => {
+          if (type === "abort" && typeof listener === "function") {
+            capturedAbortHandler = listener;
+          }
+        });
+      expect(addSpy).toBeDefined();
+
+      const pending = Promise.resolve(
+        callAbortableFnOnce(
+          cacheMap,
+          "key",
+          (signal) => {
+            innerSignal = signal;
+
+            return deferred.promise;
+          },
+          controller.signal,
+        ),
+      );
+
+      // キャッシュエントリだけを別値へ差し替えて旧世代を解決
+      cacheMap.set("key", {
+        busy: false,
+        value: "replaced",
+      });
+      deferred.resolve("old-value");
+      await expect(pending).resolves.toBe("old-value");
+      expect(cacheMap.get("key")).toStrictEqual({
+        busy: false,
+        value: "replaced",
+      });
+
+      // 既に確定読み取りで stateMap から削除された後に旧ハンドラーが遅延発火しても内部シグナルを中断しない
+      expect(callAbortableFnOnce(cacheMap, "key", () => "unexpected")).toBe("replaced");
+      capturedAbortHandler?.(new Event("abort"));
+      expect(innerSignal?.aborted).toBe(false);
+    });
   });
 });
